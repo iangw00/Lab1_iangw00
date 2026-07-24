@@ -69,7 +69,26 @@ def evaluate_grades(data):
 
     print(f"Final Grade: {final_grade:.2f}%")
     print(f"GPA: {gpa}")
+    # TODO: d) Determine Pass/Fail status (>= 50% in BOTH categories)
+    summative_score = sum((item['score'] * item['weight']) for item in data if item['group'].lower() == 'summative') / summative_weight
+    formative_score = sum((item['score'] * item['weight']) for item in data if item['group'].lower() == 'formative') / formative_weight
 
+    passed = summative_score >= 50 and formative_score >= 50
+
+    print(f"\nSummative Average: {summative_score:.2f}%")
+    print(f"Formative Average: {formative_score:.2f}%")
+
+    if passed:
+        print("Status: PASSED")
+    else:
+        print("Status: FAILED")
+
+        # TODO: e) Check for failed formative assignments (< 50%) with highest weight
+        failed_formatives = [item for item in data if item['group'].lower() == 'formative' and item['score'] < 50]
+
+        if failed_formatives:
+            highest_weight_fail = max(failed_formatives, key=lambda x: x['weight'])
+            print(f"\nResubmission Recommendation: Resubmit '{highest_weight_fail['assignment']}' (Weight: {highest_weight_fail['weight']}%, Score: {highest_weight_fail['score']}%)")
 if __name__ == "__main__":
     # 1. Load the data
     course_data = load_csv_data()
