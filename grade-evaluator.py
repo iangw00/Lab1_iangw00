@@ -19,7 +19,6 @@ def load_csv_data():
         with open(filename, mode='r', encoding='utf-8') as file:
             reader = csv.DictReader(file)
             for row in reader:
-                # Convert numeric fields to floats for calculations
                 assignments.append({
                     'assignment': row['assignment'],
                     'group': row['group'],
@@ -27,7 +26,7 @@ def load_csv_data():
                     'weight': float(row['weight'])
                 })
         
-        # --- FIX: Handle Empty CSV ---
+        # Check if file has data rows
         if not assignments:
             print(f"Error: The file '{filename}' is empty or contains no data rows.")
             sys.exit(1)
@@ -43,13 +42,13 @@ def evaluate_grades(data):
     """
     print("\n--- Processing Grades ---")
     
-    # a) Check if all scores are percentage based (0-100)
+    # Check score ranges
     for item in data:
         if item['score'] < 0 or item['score'] > 100:
             print(f"Error: Invalid score {item['score']} for '{item['assignment']}'. Must be between 0 and 100.")
             return
 
-    # b) Validate total weights (Total=100, Summative=40, Formative=60)
+    # Validate weight distribution
     total_weight = sum(item['weight'] for item in data)
     summative_weight = sum(item['weight'] for item in data if item['group'].lower() == 'summative')
     formative_weight = sum(item['weight'] for item in data if item['group'].lower() == 'formative')
@@ -58,14 +57,14 @@ def evaluate_grades(data):
         print(f"Error: Invalid weight distribution. Total: {total_weight}, Summative: {summative_weight}, Formative: {formative_weight}")
         return
 
-    # c) Calculate Final Grade and GPA using standard GPA formula: (Total / 100) * 5.0
+    # Calculate final grade and GPA
     final_grade = sum((item['score'] * item['weight']) / 100 for item in data)
     gpa = (final_grade / 100) * 5.0
 
     print(f"Final Grade: {final_grade:.2f}%")
     print(f"GPA: {gpa:.2f}")
 
-    # d) Determine Pass/Fail status (>= 50% in BOTH categories)
+    # Pass/Fail evaluation
     summative_score = sum((item['score'] * item['weight']) for item in data if item['group'].lower() == 'summative') / summative_weight
     formative_score = sum((item['score'] * item['weight']) for item in data if item['group'].lower() == 'formative') / formative_weight
 
@@ -79,11 +78,10 @@ def evaluate_grades(data):
     else:
         print("Status: FAILED")
 
-        # e) Check for failed formative assignments (< 50%) with highest weight
+        # Find eligible formative resubmissions
         failed_formatives = [item for item in data if item['group'].lower() == 'formative' and item['score'] < 50]
 
         if failed_formatives:
-            # --- FIX: Handle Ties for Highest Weight ---
             max_weight = max(item['weight'] for item in failed_formatives)
             eligible_resubmissions = [item for item in failed_formatives if item['weight'] == max_weight]
 
@@ -92,8 +90,5 @@ def evaluate_grades(data):
                 print(f"- Resubmit '{item['assignment']}' (Weight: {item['weight']}%, Score: {item['score']}%)")
 
 if __name__ == "__main__":
-    # 1. Load the data
     course_data = load_csv_data()
-    
-    # 2. Process the features
     evaluate_grades(course_data)
