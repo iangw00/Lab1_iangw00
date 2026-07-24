@@ -53,7 +53,22 @@ def evaluate_grades(data):
         print(f"Error: Invalid weight distribution. Total: {total_weight}, Summative: {summative_weight}, Formative: {formative_weight}")
         return
 
-    print("Scores and weights validated successfully.")
+    # TODO: c) Calculate the Final Grade and GPA
+    final_grade = sum((item['score'] * item['weight']) / 100 for item in data)
+
+    if final_grade >= 90:
+        gpa = 4.0
+    elif final_grade >= 80:
+        gpa = 3.0
+    elif final_grade >= 70:
+        gpa = 2.0
+    elif final_grade >= 60:
+        gpa = 1.0
+    else:
+        gpa = 0.0
+
+    print(f"Final Grade: {final_grade:.2f}%")
+    print(f"GPA: {gpa}")
 
 if __name__ == "__main__":
     # 1. Load the data
